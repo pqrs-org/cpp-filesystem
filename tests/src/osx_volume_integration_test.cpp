@@ -33,7 +33,9 @@ int main(int argc, char** argv) {
       std::cerr << "FAIL: " << path;
       if (!result) std::cerr << ": " << result.error().message();
       if (result) {
-        auto value = [](auto v) { return v ? static_cast<int>(*v) : -1; };
+        auto value = [](auto v) {
+          return v ? static_cast<int>(*v) : -1;
+        };
         std::cerr << " symbolic_links=" << value(result->capabilities.supports_symbolic_links)
                   << " hard_links=" << value(result->capabilities.supports_hard_links)
                   << " extended_security=" << value(result->capabilities.supports_extended_security)
