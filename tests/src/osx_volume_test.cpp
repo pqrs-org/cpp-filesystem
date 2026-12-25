@@ -35,6 +35,8 @@ int main() {
   "osx volume metadata errors preserve errno"_test = [] {
     auto result = pqrs::filesystem::osx::get_volume_properties("/dev/null/not-a-directory");
     expect(!result.has_value());
-    if (!result) expect(result.error() == std::errc::not_a_directory);
+    if (!result) {
+      expect(result.error() == std::errc::not_a_directory);
+    }
   };
 }

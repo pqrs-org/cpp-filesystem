@@ -7,7 +7,9 @@
 int main(int argc, char** argv) {
   bool skip = argc == 3 && std::string(argv[2]) == "--skip-exfat";
   bool restricted = argc == 3 && std::string(argv[2]) == "--restricted";
-  if (argc != 2 && !skip && !restricted) return 2;
+  if (argc != 2 && !skip && !restricted) {
+    return 2;
+  }
   const auto root = std::filesystem::path(argv[1]);
   if (restricted) {
     for (auto path : {root / "apfs-owners", root / "apfs-owners" / "file"}) {
@@ -31,7 +33,9 @@ int main(int argc, char** argv) {
         result->capabilities.case_sensitive != std::optional(false) ||
         result->capabilities.case_preserving != std::optional(true) || result->mount_flags.read_only || result->mount_flags.no_exec || !result->mount_flags.local) {
       std::cerr << "FAIL: " << path;
-      if (!result) std::cerr << ": " << result.error().message();
+      if (!result) {
+        std::cerr << ": " << result.error().message();
+      }
       if (result) {
         auto value = [](auto v) {
           return v ? static_cast<int>(*v) : -1;
@@ -51,7 +55,9 @@ int main(int argc, char** argv) {
   };
   try {
     for (auto name : {"apfs-owners", "apfs-noowners", "fat32", "exfat"}) {
-      if (skip && std::string(name) == "exfat") continue;
+      if (skip && std::string(name) == "exfat") {
+        continue;
+      }
       auto volume = root / name;
       bool supports = std::string(name).starts_with("apfs-");
       bool ignored = std::string(name) != "apfs-owners";
@@ -60,7 +66,9 @@ int main(int argc, char** argv) {
       std::ofstream output(file);
       output << "{}";
       output.close();
-      if (!output) throw std::runtime_error("Failed to create " + file.string());
+      if (!output) {
+        throw std::runtime_error("Failed to create " + file.string());
+      }
       check(file, supports, ignored);
       auto link = root / "apfs-owners" / (std::string("link-") + name);
       std::filesystem::create_symlink(file, link);

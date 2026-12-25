@@ -9,14 +9,20 @@ int main() {
     char pattern[] = "/tmp/cpp-filesystem-access-XXXXXX";
     auto directory = ::mkdtemp(pattern);
     expect(directory != nullptr);
-    if (!directory) return;
+    if (!directory) {
+      return;
+    }
     auto file = std::filesystem::path(directory) / "file";
     auto missing = pqrs::filesystem::is_writable_by_current_process(file);
     auto unreadable_missing = pqrs::filesystem::is_readable_by_current_process(file);
     expect(!unreadable_missing.has_value());
-    if (!unreadable_missing) expect(unreadable_missing.error() == std::errc::no_such_file_or_directory);
+    if (!unreadable_missing) {
+      expect(unreadable_missing.error() == std::errc::no_such_file_or_directory);
+    }
     expect(!missing.has_value());
-    if (!missing) expect(missing.error() == std::errc::no_such_file_or_directory);
+    if (!missing) {
+      expect(missing.error() == std::errc::no_such_file_or_directory);
+    }
     std::ofstream(file) << "test";
     expect(pqrs::filesystem::is_writable_by_current_process(file).value_or(false));
     expect(pqrs::filesystem::is_readable_by_current_process(file).value_or(false));
