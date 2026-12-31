@@ -35,7 +35,8 @@ namespace pqrs::filesystem {
 
 [[nodiscard]] inline std::optional<uid_t> uid(const std::filesystem::path& path) noexcept {
   struct stat s;
-  if (stat(path.c_str(), &s) == 0) {
+  if (stat(path.c_str(),
+           &s) == 0) {
     return s.st_uid;
   }
   return std::nullopt;
@@ -43,7 +44,8 @@ namespace pqrs::filesystem {
 
 [[nodiscard]] inline std::optional<uid_t> symlink_uid(const std::filesystem::path& path) noexcept {
   struct stat s;
-  if (lstat(path.c_str(), &s) == 0) {
+  if (lstat(path.c_str(),
+            &s) == 0) {
     return s.st_uid;
   }
   return std::nullopt;
@@ -51,7 +53,8 @@ namespace pqrs::filesystem {
 
 [[nodiscard]] inline std::optional<gid_t> gid(const std::filesystem::path& path) noexcept {
   struct stat s;
-  if (stat(path.c_str(), &s) == 0) {
+  if (stat(path.c_str(),
+           &s) == 0) {
     return s.st_gid;
   }
   return std::nullopt;
@@ -59,7 +62,8 @@ namespace pqrs::filesystem {
 
 [[nodiscard]] inline std::optional<gid_t> symlink_gid(const std::filesystem::path& path) noexcept {
   struct stat s;
-  if (lstat(path.c_str(), &s) == 0) {
+  if (lstat(path.c_str(),
+            &s) == 0) {
     return s.st_gid;
   }
   return std::nullopt;
@@ -82,7 +86,10 @@ namespace pqrs::filesystem {
 // Check effective credentials (including ACLs) without writing to the path.
 // A denied operation is false; other failures (for example ENOENT) preserve errno.
 [[nodiscard]] inline std::expected<bool, std::error_code> check_access_by_current_process(const std::filesystem::path& path, int mode) {
-  if (::faccessat(AT_FDCWD, path.c_str(), mode, AT_EACCESS) == 0) {
+  if (::faccessat(AT_FDCWD,
+                  path.c_str(),
+                  mode,
+                  AT_EACCESS) == 0) {
     return true;
   }
 
@@ -91,20 +98,24 @@ namespace pqrs::filesystem {
     return false;
   }
 
-  return std::unexpected(std::error_code(error, std::generic_category()));
+  return std::unexpected(std::error_code(error,
+                                         std::generic_category()));
 }
 
 [[nodiscard]] inline std::expected<bool, std::error_code> is_readable_by_current_process(const std::filesystem::path& path) {
-  return check_access_by_current_process(path, R_OK);
+  return check_access_by_current_process(path,
+                                         R_OK);
 }
 
 [[nodiscard]] inline std::expected<bool, std::error_code> is_writable_by_current_process(const std::filesystem::path& path) {
-  return check_access_by_current_process(path, W_OK);
+  return check_access_by_current_process(path,
+                                         W_OK);
 }
 
 // X_OK means execution for files and search/traversal for directories.
 [[nodiscard]] inline std::expected<bool, std::error_code> is_executable_by_current_process(const std::filesystem::path& path) {
-  return check_access_by_current_process(path, X_OK);
+  return check_access_by_current_process(path,
+                                         X_OK);
 }
 
 //
@@ -164,19 +175,23 @@ struct read_file_error final {
       }
     }
   };
-  file_descriptor fd{::open(path.c_str(), O_RDONLY | O_NONBLOCK | O_CLOEXEC)};
+  file_descriptor fd{::open(path.c_str(),
+                            O_RDONLY | O_NONBLOCK | O_CLOEXEC)};
   if (fd.value < 0) {
     return std::unexpected(read_file_error{
         read_file_error::reason::open_failed,
-        {errno, std::generic_category()},
+        {errno,
+         std::generic_category()},
     });
   }
 
   struct stat status{};
-  if (::fstat(fd.value, &status) != 0) {
+  if (::fstat(fd.value,
+              &status) != 0) {
     return std::unexpected(read_file_error{
         read_file_error::reason::stat_failed,
-        {errno, std::generic_category()},
+        {errno,
+         std::generic_category()},
     });
   }
 
@@ -188,7 +203,8 @@ struct read_file_error final {
   }
 
   if (options.allowed_owners &&
-      !std::ranges::contains(*options.allowed_owners, status.st_uid)) {
+      !std::ranges::contains(*options.allowed_owners,
+                             status.st_uid)) {
     return std::unexpected(read_file_error{
         read_file_error::reason::invalid_owner,
         {},
@@ -222,7 +238,8 @@ struct read_file_error final {
       }
       return std::unexpected(read_file_error{
           read_file_error::reason::read_failed,
-          {error, std::generic_category()},
+          {error,
+           std::generic_category()},
       });
     }
 

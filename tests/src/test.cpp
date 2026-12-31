@@ -24,7 +24,8 @@ struct temporary_directory final {
 
   ~temporary_directory() {
     std::error_code error;
-    std::filesystem::remove_all(path, error);
+    std::filesystem::remove_all(path,
+                                error);
   }
 
   std::string file(const std::string& name) const {
@@ -87,21 +88,29 @@ int main() {
 
   "is_owned"_test = [] {
     // Follow symlinks and compare the target owner with the supplied uid.
-    expect(!pqrs::filesystem::is_owned("/bin/ls", getuid()));
-    expect(pqrs::filesystem::is_owned("data/file", getuid()));
-    expect(!pqrs::filesystem::is_owned("data/not_found", getuid()));
+    expect(!pqrs::filesystem::is_owned("/bin/ls",
+                                       getuid()));
+    expect(pqrs::filesystem::is_owned("data/file",
+                                      getuid()));
+    expect(!pqrs::filesystem::is_owned("data/not_found",
+                                       getuid()));
     // Follow symlink.
     // The link target is /bin/ls, while the symlink itself is owned by the current user.
     expect(pqrs::filesystem::symlink_uid("data/bin-ls-symlink") == getuid());
-    expect(pqrs::filesystem::is_owned("data/bin-ls-symlink", 0));
+    expect(pqrs::filesystem::is_owned("data/bin-ls-symlink",
+                                      0));
   };
 
   "is_symlink_owned"_test = [] {
     // Compare symlink owner without following the symlink.
-    expect(pqrs::filesystem::is_symlink_owned("data/file", getuid()));
-    expect(!pqrs::filesystem::is_symlink_owned("data/not_found", getuid()));
-    expect(pqrs::filesystem::is_symlink_owned("data/bin-ls-symlink", getuid()));
-    expect(!pqrs::filesystem::is_symlink_owned("data/bin-ls-symlink", 0));
+    expect(pqrs::filesystem::is_symlink_owned("data/file",
+                                              getuid()));
+    expect(!pqrs::filesystem::is_symlink_owned("data/not_found",
+                                               getuid()));
+    expect(pqrs::filesystem::is_symlink_owned("data/bin-ls-symlink",
+                                              getuid()));
+    expect(!pqrs::filesystem::is_symlink_owned("data/bin-ls-symlink",
+                                               0));
   };
 
   "read_file contents"_test = [] {
@@ -112,7 +121,8 @@ int main() {
     for (size_t i = 0; i < contents.size(); ++i) {
       contents[i] = static_cast<uint8_t>(i);
     }
-    directory.write("binary", contents);
+    directory.write("binary",
+                    contents);
 
     auto result = pqrs::filesystem::read_file(directory.file("binary"));
     expect(result.has_value());
@@ -139,8 +149,11 @@ int main() {
   "read_file allowed owners"_test = [] {
     temporary_directory directory;
 
-    const std::vector<uint8_t> contents{0, 128, 255};
-    directory.write("file", contents);
+    const std::vector<uint8_t> contents{0,
+                                        128,
+                                        255};
+    directory.write("file",
+                    contents);
 
     auto other_uid = getuid() == 0 ? uid_t{1} : uid_t{0};
     pqrs::filesystem::read_file_options options{
@@ -175,8 +188,11 @@ int main() {
   "read_file size limit"_test = [] {
     temporary_directory directory;
 
-    const std::vector<uint8_t> contents{0, 1, 2};
-    directory.write("file", contents);
+    const std::vector<uint8_t> contents{0,
+                                        1,
+                                        2};
+    directory.write("file",
+                    contents);
 
     pqrs::filesystem::read_file_options options;
 
@@ -210,7 +226,8 @@ int main() {
     directory.write("empty", {});
 
     options.max_size = 0;
-    auto empty = pqrs::filesystem::read_file(directory.file("empty"), options);
+    auto empty = pqrs::filesystem::read_file(directory.file("empty"),
+                                             options);
     expect(empty.has_value());
     if (empty) {
       expect((*empty)->empty());
@@ -224,7 +241,8 @@ int main() {
     expect(!result.has_value());
     if (!result) {
       expect(result.error().type == pqrs::filesystem::read_file_error::reason::open_failed);
-      expect(result.error().code == std::error_code(ENOENT, std::generic_category()));
+      expect(result.error().code == std::error_code(ENOENT,
+                                                    std::generic_category()));
       expect(result.error().message() == "open failed: " + result.error().code.message());
     }
   };
@@ -232,7 +250,8 @@ int main() {
   "read_file non-regular files"_test = [] {
     temporary_directory directory;
 
-    expect(::mkfifo(directory.file("fifo").c_str(), 0600) == 0);
+    expect(::mkfifo(directory.file("fifo").c_str(),
+                    0600) == 0);
 
     // A FIFO without a writer must be rejected without waiting for one.
     for (const auto& path : {
@@ -251,10 +270,14 @@ int main() {
   "read_file symlink"_test = [] {
     temporary_directory directory;
 
-    const std::vector<uint8_t> contents{42, 0, 255};
-    directory.write("target", contents);
+    const std::vector<uint8_t> contents{42,
+                                        0,
+                                        255};
+    directory.write("target",
+                    contents);
 
-    expect(::symlink("target", directory.file("link").c_str()) == 0);
+    expect(::symlink("target",
+                     directory.file("link").c_str()) == 0);
 
     pqrs::filesystem::read_file_options options{
         .allowed_owners = std::vector<uid_t>{getuid()},
@@ -272,7 +295,9 @@ int main() {
     temporary_directory directory;
     auto path = directory.file("file");
 
-    const std::vector<uint8_t> binary_contents{0, 128, 255};
+    const std::vector<uint8_t> binary_contents{0,
+                                               128,
+                                               255};
     auto result = pqrs::filesystem::write_file_atomically(
         pqrs::filesystem::write_file_options{
             .path = path,
@@ -307,9 +332,15 @@ int main() {
                          (*contents)->end()) == "replacement");
     }
 
-    directory.write("target", {'t', 'a', 'r', 'g', 'e', 't'});
+    directory.write("target", {'t',
+                               'a',
+                               'r',
+                               'g',
+                               'e',
+                               't'});
     auto symlink_path = directory.file("symlink");
-    expect(::symlink("target", symlink_path.c_str()) == 0);
+    expect(::symlink("target",
+                     symlink_path.c_str()) == 0);
 
     result = pqrs::filesystem::write_file_atomically({
         .path = symlink_path,
@@ -342,7 +373,8 @@ int main() {
       expect(missing_parent.error().type ==
              pqrs::filesystem::write_file_error::reason::create_temporary_file_failed);
       expect(missing_parent.error().code ==
-             std::error_code(ENOENT, std::generic_category()));
+             std::error_code(ENOENT,
+                             std::generic_category()));
     }
   };
 

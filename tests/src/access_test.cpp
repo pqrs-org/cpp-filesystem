@@ -28,20 +28,26 @@ int main() {
     expect(pqrs::filesystem::is_readable_by_current_process(file).value_or(false));
     expect(pqrs::filesystem::is_executable_by_current_process(directory).value_or(false));
     if (::geteuid() != 0) {
-      expect(::chmod(file.c_str(), 0200) == 0);
+      expect(::chmod(file.c_str(),
+                     0200) == 0);
       auto unreadable = pqrs::filesystem::is_readable_by_current_process(file);
       expect(unreadable.has_value() && !*unreadable);
-      expect(::chmod(file.c_str(), 0600) == 0);
+      expect(::chmod(file.c_str(),
+                     0600) == 0);
       expect(pqrs::filesystem::is_executable_by_current_process(file) == std::expected<bool, std::error_code>(false));
-      expect(::chmod(file.c_str(), 0700) == 0);
+      expect(::chmod(file.c_str(),
+                     0700) == 0);
       expect(pqrs::filesystem::is_executable_by_current_process(file).value_or(false));
-      expect(::chmod(file.c_str(), 0400) == 0);
+      expect(::chmod(file.c_str(),
+                     0400) == 0);
       auto denied = pqrs::filesystem::is_writable_by_current_process(file);
       expect(denied.has_value() && !*denied);
-      expect(::chmod(directory, 0600) == 0);
+      expect(::chmod(directory,
+                     0600) == 0);
       auto search = pqrs::filesystem::is_executable_by_current_process(directory);
       expect(search.has_value() && !*search);
-      expect(::chmod(directory, 0700) == 0);
+      expect(::chmod(directory,
+                     0700) == 0);
     }
     std::filesystem::remove(file);
     std::filesystem::remove(directory);

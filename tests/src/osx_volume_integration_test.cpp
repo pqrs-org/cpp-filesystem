@@ -12,7 +12,8 @@ int main(int argc, char** argv) {
   }
   const auto root = std::filesystem::path(argv[1]);
   if (restricted) {
-    for (auto path : {root / "apfs-owners", root / "apfs-owners" / "file"}) {
+    for (auto path : {root / "apfs-owners",
+                      root / "apfs-owners" / "file"}) {
       auto result = pqrs::filesystem::osx::get_volume_properties(path);
       if (!result || !result->mount_flags.read_only || !result->mount_flags.no_exec || !result->mount_flags.no_suid) {
         std::cerr << "FAIL: read_only/no_exec/no_suid: " << path << '\n';
@@ -23,7 +24,9 @@ int main(int argc, char** argv) {
     return 0;
   }
   int failures = 0;
-  auto check = [&](const auto& path, bool supports, bool ignored) {
+  auto check = [&](const auto& path,
+                   bool supports,
+                   bool ignored) {
     auto result = pqrs::filesystem::osx::get_volume_properties(path);
     if (!result || result->capabilities.supports_permissions != std::optional(supports) || result->mount_flags.ownership_ignored != ignored ||
         // FAT/exFAT drivers may report symbolic-link support independently of permissions.
@@ -54,14 +57,19 @@ int main(int argc, char** argv) {
     }
   };
   try {
-    for (auto name : {"apfs-owners", "apfs-noowners", "fat32", "exfat"}) {
+    for (auto name : {"apfs-owners",
+                      "apfs-noowners",
+                      "fat32",
+                      "exfat"}) {
       if (skip && std::string(name) == "exfat") {
         continue;
       }
       auto volume = root / name;
       bool supports = std::string(name).starts_with("apfs-");
       bool ignored = std::string(name) != "apfs-owners";
-      check(volume, supports, ignored);
+      check(volume,
+            supports,
+            ignored);
       auto file = volume / "file";
       std::ofstream output(file);
       output << "{}";
@@ -69,10 +77,15 @@ int main(int argc, char** argv) {
       if (!output) {
         throw std::runtime_error("Failed to create " + file.string());
       }
-      check(file, supports, ignored);
+      check(file,
+            supports,
+            ignored);
       auto link = root / "apfs-owners" / (std::string("link-") + name);
-      std::filesystem::create_symlink(file, link);
-      check(link, supports, ignored);
+      std::filesystem::create_symlink(file,
+                                      link);
+      check(link,
+            supports,
+            ignored);
     }
   } catch (const std::exception& e) {
     std::cerr << e.what() << '\n';
